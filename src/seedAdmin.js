@@ -1,0 +1,4 @@
+require('dotenv').config();
+const bcrypt=require('bcryptjs');
+const {query}=require('./config/db');
+(async()=>{try{const fullName=process.env.ADMIN_NAME||'Restaurant Admin';const username=process.env.ADMIN_USERNAME||'admin';const password=process.env.ADMIN_PASSWORD;if(!password||password.length<10)throw new Error('Set ADMIN_PASSWORD in .env (minimum 10 characters) before running seed:admin');const hash=await bcrypt.hash(password,12);const exists=await query('SELECT StaffId FROM dbo.StaffUsers WHERE Username=@username AND IsDeleted=0',{username});if(exists.recordset.length){console.log('Admin username already exists; no changes made.');process.exit(0);}await query(`INSERT dbo.StaffUsers(FullName,Username,PasswordHash,RoleId) VALUES(@name,@username,@hash,1)`,{name:fullName,username,hash});console.log(`Admin created. Username: ${username}`);process.exit(0);}catch(e){console.error(e.message);process.exit(1);}})();
